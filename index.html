@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a0a0a" />
+
+  <title>Grogan Engineering — Structural Engineering for the Carolinas</title>
+  <meta name="description" content="Grogan Engineering is a Charlotte-based structural engineering firm providing residential, commercial, and industrial design services across the Carolinas and beyond." />
+
+  <!-- Open Graph / social share -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Grogan Engineering — Structural Engineering for the Carolinas" />
+  <meta property="og:description" content="Two decades of structural engineering experience. Residential, commercial, and industrial design from Charlotte, NC." />
+  <meta property="og:image" content="https://www.groganengineering.com/images/content_imgs/9.jpg" />
+  <meta property="og:url" content="https://groganengineering.com" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Favicon (placeholder — swap with real favicon.ico) -->
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+
+  <!-- Fonts: Inter for body, Oswald for headings -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: '#0a0a0a',
+            surface: '#141414',
+            surface2: '#1a1a1a',
+            line: '#262626',
+            mute: '#a3a3a3',
+            ember: '#d97706',
+            'ember-deep': '#b45309',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Oswald', 'Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #0a0a0a;
+      color: #fafafa;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Selection */
+    ::selection { background: #d97706; color: #0a0a0a; }
+
+    /* Heading display font */
+    .font-display { font-family: 'Oswald', 'Inter', sans-serif; letter-spacing: 0.01em; }
+
+    /* Hero overlay gradient */
+    .hero-overlay {
+      background: linear-gradient(180deg, rgba(10,10,10,0.55) 0%, rgba(10,10,10,0.45) 40%, rgba(10,10,10,0.95) 100%);
+    }
+
+    /* Nav scroll state */
+    .nav-scrolled {
+      background-color: rgba(10, 10, 10, 0.92);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    /* Scroll-triggered fade in */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.9s ease-out, transform 0.9s ease-out;
+      will-change: opacity, transform;
+    }
+    .reveal.is-visible { opacity: 1; transform: translateY(0); }
+
+    /* Gallery */
+    .gallery {
+      column-count: 1;
+      column-gap: 1.25rem;
+    }
+    @media (min-width: 640px) { .gallery { column-count: 2; } }
+    @media (min-width: 1024px) { .gallery { column-count: 3; } }
+
+    .gallery-item {
+      break-inside: avoid;
+      margin-bottom: 1.25rem;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #262626;
+      cursor: pointer;
+      background: #141414;
+    }
+    .gallery-item img {
+      display: block;
+      width: 100%;
+      height: auto;
+      transition: transform 0.7s ease;
+    }
+    .gallery-item:hover img { transform: scale(1.04); }
+    .gallery-caption {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 1rem 1.1rem;
+      background: linear-gradient(180deg, transparent 0%, rgba(10,10,10,0.95) 100%);
+      color: #fafafa;
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .gallery-item:hover .gallery-caption { opacity: 1; transform: translateY(0); }
+
+    /* On mobile: caption always visible below image */
+    @media (max-width: 639px) {
+      .gallery-caption {
+        position: static;
+        opacity: 1;
+        transform: none;
+        background: #141414;
+        border-top: 1px solid #262626;
+        padding: 0.85rem 1rem;
+      }
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(5,5,5,0.96);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 2rem;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner {
+      max-width: 90vw;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      align-items: center;
+    }
+    .lightbox-inner img {
+      max-width: 100%;
+      max-height: 80vh;
+      object-fit: contain;
+      border: 1px solid #262626;
+    }
+    .lightbox-caption {
+      font-family: 'Oswald', sans-serif;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #d97706;
+      font-size: 0.95rem;
+    }
+    .lightbox-close {
+      position: absolute;
+      top: 1.5rem; right: 1.5rem;
+      width: 44px; height: 44px;
+      border: 1px solid #262626;
+      background: transparent;
+      color: #fafafa;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.25s ease;
+    }
+    .lightbox-close:hover { border-color: #d97706; color: #d97706; }
+
+    /* Mobile menu */
+    .mobile-menu {
+      position: fixed;
+      top: 0; right: 0;
+      height: 100vh;
+      width: min(80vw, 360px);
+      background: #0a0a0a;
+      border-left: 1px solid #262626;
+      transform: translateX(100%);
+      transition: transform 0.4s ease;
+      z-index: 90;
+      padding: 6rem 2rem 2rem;
+    }
+    .mobile-menu.open { transform: translateX(0); }
+
+    .mobile-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      z-index: 80;
+    }
+    .mobile-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    /* Hamburger lines */
+    .hamburger span {
+      display: block;
+      width: 26px; height: 2px;
+      background: #fafafa;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+    .hamburger span + span { margin-top: 6px; }
+    .hamburger.open span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.95rem 1.6rem;
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.9rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      transition: all 0.25s ease;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .btn-primary { background: #d97706; color: #0a0a0a; }
+    .btn-primary:hover { background: #b45309; transform: translateY(-2px); }
+    .btn-secondary { border-color: rgba(255,255,255,0.25); color: #fafafa; background: transparent; }
+    .btn-secondary:hover { border-color: #d97706; color: #d97706; transform: translateY(-2px); }
+
+    /* Section label */
+    .eyebrow {
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: #d97706;
+    }
+
+    /* License pill */
+    .pill {
+      display: inline-block;
+      padding: 0.4rem 0.9rem;
+      border: 1px solid #262626;
+      background: #141414;
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #fafafa;
+    }
+
+    /* Form */
+    .field {
+      display: block;
+      width: 100%;
+      background: #141414;
+      border: 1px solid #262626;
+      color: #fafafa;
+      padding: 0.85rem 1rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      transition: border-color 0.25s ease;
+    }
+    .field:focus { outline: none; border-color: #d97706; }
+    .field::placeholder { color: #6b6b6b; }
+
+    /* Subtle dividing line */
+    .hairline {
+      width: 60px;
+      height: 1px;
+      background: #d97706;
+    }
+  </style>
+</head>
+<body class="bg-ink text-white">
+
+  <!-- ============================================= -->
+  <!-- 1. STICKY TOP NAVIGATION                       -->
+  <!-- ============================================= -->
+  <nav id="topnav" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10 py-5 flex items-center justify-between">
+      <a href="#top" class="flex items-baseline gap-2 group" aria-label="Grogan Engineering home">
+        <span class="font-display text-2xl md:text-3xl font-bold tracking-wide text-white group-hover:text-ember transition-colors">GROGAN</span>
+        <span class="font-sans text-xs md:text-sm font-light tracking-[0.3em] uppercase text-mute">engineering</span>
+      </a>
+
+      <!-- Desktop nav -->
+      <ul class="hidden md:flex items-center gap-10">
+        <li><a href="#about" class="font-display text-sm tracking-[0.2em] uppercase text-white hover:text-ember transition-colors">About</a></li>
+        <li><a href="#services" class="font-display text-sm tracking-[0.2em] uppercase text-white hover:text-ember transition-colors">Services</a></li>
+        <li><a href="#projects" class="font-display text-sm tracking-[0.2em] uppercase text-white hover:text-ember transition-colors">Projects</a></li>
+        <li><a href="#contact" class="font-display text-sm tracking-[0.2em] uppercase text-white hover:text-ember transition-colors">Contact</a></li>
+      </ul>
+
+      <!-- Mobile hamburger -->
+      <button id="hamburger" class="hamburger md:hidden p-2" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile menu panel -->
+  <div id="mobileBackdrop" class="mobile-backdrop"></div>
+  <aside id="mobileMenu" class="mobile-menu">
+    <ul class="flex flex-col gap-7">
+      <li><a href="#about" class="mobile-link font-display text-2xl tracking-[0.18em] uppercase text-white hover:text-ember transition-colors">About</a></li>
+      <li><a href="#services" class="mobile-link font-display text-2xl tracking-[0.18em] uppercase text-white hover:text-ember transition-colors">Services</a></li>
+      <li><a href="#projects" class="mobile-link font-display text-2xl tracking-[0.18em] uppercase text-white hover:text-ember transition-colors">Projects</a></li>
+      <li><a href="#contact" class="mobile-link font-display text-2xl tracking-[0.18em] uppercase text-white hover:text-ember transition-colors">Contact</a></li>
+    </ul>
+    <div class="mt-12 pt-8 border-t border-line">
+      <p class="font-display text-xs tracking-[0.3em] uppercase text-mute mb-3">Charlotte, NC</p>
+      <a href="tel:7044902365" class="block text-white hover:text-ember transition-colors">704.490.2365</a>
+      <a href="mailto:contact@groganengineering.com" class="block text-mute hover:text-ember transition-colors text-sm mt-1">contact@groganengineering.com</a>
+    </div>
+  </aside>
+
+  <!-- ============================================= -->
+  <!-- 2. HERO SECTION                                -->
+  <!-- ============================================= -->
+  <header id="top" class="relative min-h-screen w-full flex items-center overflow-hidden">
+    <!-- Background video: autoplays + loops + muted (required for mobile autoplay) -->
+    <video
+      class="absolute inset-0 w-full h-full object-cover"
+      autoplay
+      loop
+      muted
+      playsinline
+      preload="auto"
+      poster="https://www.groganengineering.com/images/content_imgs/9.jpg"
+      aria-label="Grogan Engineering projects video"
+    >
+      <source src="Assets/Headervideo.mp4" type="video/mp4" />
+    </video>
+    <div class="absolute inset-0 hero-overlay"></div>
+
+    <div class="relative max-w-7xl mx-auto px-6 lg:px-10 w-full pt-32 pb-24">
+      <div class="max-w-4xl">
+        <p class="eyebrow mb-6">Charlotte, NC · Established 2014</p>
+        <h1 class="font-display text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold leading-[0.95] tracking-tight text-white">
+          Structural Engineering<br />
+          <span class="text-ember">for the Carolinas</span>
+        </h1>
+        <p class="mt-8 text-lg md:text-xl text-mute max-w-2xl leading-relaxed">
+          Two decades of experience. Residential, commercial, and industrial design from Charlotte, NC.
+        </p>
+        <div class="mt-12 flex flex-wrap gap-4">
+          <a href="#projects" class="btn btn-primary">View Our Work</a>
+          <a href="#contact" class="btn btn-secondary">Get In Touch</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scroll cue -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 hidden md:flex flex-col items-center gap-3 text-mute">
+      <span class="font-display text-xs tracking-[0.3em] uppercase">Scroll</span>
+      <span class="block w-px h-10 bg-mute/40"></span>
+    </div>
+  </header>
+
+  <!-- ============================================= -->
+  <!-- 3. ABOUT SECTION                               -->
+  <!-- ============================================= -->
+  <section id="about" class="relative py-24 md:py-32 border-t border-line">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+      <div class="grid lg:grid-cols-12 gap-12 lg:gap-20 items-start">
+        <!-- Text -->
+        <div class="lg:col-span-7 reveal">
+          <p class="eyebrow mb-5">About the Firm</p>
+          <h2 class="font-display text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-8">
+            Built on detail.<br />Backed by experience.
+          </h2>
+          <div class="hairline mb-8"></div>
+          <div class="space-y-6 text-mute text-lg leading-relaxed">
+            <p>
+              Grogan Engineering provides structural engineering design services to the Charlotte and surrounding areas. However, if you are located outside of this region, please do not hesitate to contact us.
+            </p>
+            <p>
+              Grogan Engineering was founded by Neil Grogan in 2014. Mr. Grogan is a registered professional engineer and licensed in multiple states across the country. He holds a Bachelors and a Masters degree in structural engineering from The University of North Carolina Charlotte. Mr. Grogan has performed a wide variety of structural design work in industries ranging from residential to nuclear power.
+            </p>
+            <p>
+              Projects typically encompass new retail, commercial upfits and renovations, custom home designs, residential additions and renovations, and structural condition assessments.
+            </p>
+          </div>
+        </div>
+
+        <!-- Photo -->
+        <div class="lg:col-span-5 reveal">
+          <div class="relative">
+            <img
+              src="https://www.groganengineering.com/images/content_imgs/22.jpg"
+              alt="Steel frame engineering work"
+              class="w-full h-[480px] object-cover border border-line"
+              loading="lazy"
+            />
+            <div class="absolute -bottom-6 -left-6 hidden lg:block w-32 h-32 border border-ember pointer-events-none"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stat callouts -->
+      <div class="mt-20 md:mt-28 grid grid-cols-1 md:grid-cols-3 gap-px bg-line border border-line reveal">
+        <div class="bg-ink p-10 md:p-12">
+          <p class="font-display text-6xl md:text-7xl font-bold text-ember leading-none">10<span class="text-white">+</span></p>
+          <p class="mt-4 font-display text-sm tracking-[0.25em] uppercase text-mute">Years in Business</p>
+        </div>
+        <div class="bg-ink p-10 md:p-12">
+          <p class="font-display text-6xl md:text-7xl font-bold text-ember leading-none">9</p>
+          <p class="mt-4 font-display text-sm tracking-[0.25em] uppercase text-mute">States Licensed</p>
+        </div>
+        <div class="bg-ink p-10 md:p-12">
+          <p class="font-display text-6xl md:text-7xl font-bold text-ember leading-none">1000<span class="text-white">+</span></p>
+          <p class="mt-4 font-display text-sm tracking-[0.25em] uppercase text-mute">Projects Delivered</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================= -->
+  <!-- 4. SERVICES SECTION                            -->
+  <!-- ============================================= -->
+  <section id="services" class="relative py-24 md:py-32 border-t border-line">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+      <div class="max-w-3xl mb-16 reveal">
+        <p class="eyebrow mb-5">Capabilities</p>
+        <h2 class="font-display text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">What We Do</h2>
+        <div class="hairline mt-8"></div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6 lg:gap-10">
+        <!-- Commercial card -->
+        <article class="bg-surface border border-line p-8 md:p-12 reveal hover:border-ember/40 transition-colors duration-500">
+          <p class="font-display text-xs tracking-[0.32em] uppercase text-ember mb-5">01 — Commercial</p>
+          <h3 class="font-display text-3xl md:text-4xl font-bold mb-8 leading-tight">Commercial &amp; Industrial</h3>
+          <ul class="grid sm:grid-cols-2 gap-x-6 gap-y-3 text-mute">
+            <li class="flex items-start gap-3"><span class="text-ember mt-2 block w-2 h-px bg-ember"></span>Retail Upfits</li>
+            <li class="flex items-start gap-3"><span class="text-ember mt-2 block w-2 h-px bg-ember"></span>Office Design &amp; Renovation</li>
+            <li class="flex items-start gap-3"><span class="text-ember mt-2 block w-2 h-px bg-ember"></span>Storage Units</li>
+            <li class="flex items-start gap-3"><span class="text-ember mt-2 block w-2 h-px bg-ember"></span>Apartments</li>
+            <li class="flex items-start gap-3"><span class="text-ember mt-2 block w-2 h-px bg-ember"></span>Multi-Family</li>
+            <li class="flex items-start gap-3"><span class="text-ember mt-2 block w-2 h-px bg-ember"></span>Townhomes</li>
+            <li class="flex items-start gap-3"><span class="text-ember mt-2 block w-2 h-px bg-ember"></span>Medical Renovations &amp; Upfits</li>
+            <li class="flex items-start gap-3"><span class="text-ember mt-2 block w-2 h-px bg-ember"></span>Pedestrian Bridges</li>
+            <li class="flex items-start gap-3"><span class="text-ember mt-2 block w-2 h-px bg-ember"></span>Parking Garage Survey &amp; Repairs</li>
+            <li class="flex items-start gap-3"><span class="text-ember mt-2 block w-2 h-px bg-ember"></span>Retaining Wall Design</li>
+            <li class="flex items-start gap-3"><span class="text-ember mt-2 block w-2 h-px bg-ember"></span>Vehicular Impacts</li>
+            <li class="flex items-start gap-3"><span class="text-ember mt-2 block w-2 h-px bg-ember"></span>Fire Damage Assessments</li>
+            <li class="flex items-start gap-3 sm:col-span-2"><span class="text-ember mt-2 block w-2 h-px bg-ember"></span>Construction Administration</li>
+          </ul>
+        </article>
+
+        <!-- Residential card -->
+        <article class="bg-surface border border-line p-8 md:p-12 reveal hover:border-ember/40 transition-colors duration-500">
+          <p class="font-display text-xs tracking-[0.32em] uppercase text-ember mb-5">02 — Residential</p>
+          <h3 class="font-display text-3xl md:text-4xl font-bold mb-8 leading-tight">Residential Design</h3>
+          <ul class="grid sm:grid-cols-2 gap-x-6 gap-y-3 text-mute">
+            <li class="flex items-start gap-3"><span class="text-ember mt-2 block w-2 h-px bg-ember"></span>Custom Home Design</li>
+            <li class="flex items-start gap-3"><span class="text-ember mt-2 block w-2 h-px bg-ember"></span>Townhomes</li>
+            <li class="flex items-start gap-3"><span class="text-ember mt-2 block w-2 h-px bg-ember"></span>Additions &amp; Renovations</li>
+            <li class="flex items-start gap-3"><span class="text-ember mt-2 block w-2 h-px bg-ember"></span>Foundation Design Repair</li>
+            <li class="flex items-start gap-3"><span class="text-ember mt-2 block w-2 h-px bg-ember"></span>Construction Administration</li>
+            <li class="flex items-start gap-3"><span class="text-ember mt-2 block w-2 h-px bg-ember"></span>Retaining Wall Design</li>
+            <li class="flex items-start gap-3"><span class="text-ember mt-2 block w-2 h-px bg-ember"></span>Vehicular Impacts</li>
+            <li class="flex items-start gap-3"><span class="text-ember mt-2 block w-2 h-px bg-ember"></span>Home Purchase Inspection Evaluations</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================= -->
+  <!-- 5. PROJECTS / GALLERY SECTION                  -->
+  <!-- ============================================= -->
+  <section id="projects" class="relative py-24 md:py-32 border-t border-line">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-8 mb-16 reveal">
+        <div class="max-w-2xl">
+          <p class="eyebrow mb-5">Portfolio</p>
+          <h2 class="font-display text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">Selected Work</h2>
+          <p class="mt-6 text-mute text-lg leading-relaxed">
+            A sample of projects across residential, commercial, and industrial sectors.
+          </p>
+        </div>
+      </div>
+
+      <!-- Gallery (rendered by JS from PROJECTS array below) -->
+      <div id="gallery" class="gallery reveal"></div>
+
+      <div class="mt-12 flex justify-center">
+        <button id="loadMore" class="btn btn-secondary">Load More</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================= -->
+  <!-- 6. LEADERSHIP SECTION                          -->
+  <!-- ============================================= -->
+  <section id="leadership" class="relative py-24 md:py-32 border-t border-line">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+      <div class="max-w-3xl mb-16 reveal">
+        <p class="eyebrow mb-5">Leadership</p>
+        <h2 class="font-display text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">The Person Behind the Practice</h2>
+        <div class="hairline mt-8"></div>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+        <!-- Photo -->
+        <div class="lg:col-span-4 reveal">
+          <div class="relative">
+            <img
+              src="https://www.groganengineering.com/images/grogan.jpg"
+              alt="Neil C. Grogan, founder and principal engineer"
+              class="w-full h-auto object-cover border border-line"
+              loading="lazy"
+              onerror="this.onerror=null;this.src='https://www.groganengineering.com/images/content_imgs/9.jpg';"
+            />
+            <div class="absolute -top-5 -right-5 hidden lg:block w-24 h-24 border border-ember pointer-events-none"></div>
+          </div>
+        </div>
+
+        <!-- Text -->
+        <div class="lg:col-span-8 reveal">
+          <h3 class="font-display text-3xl md:text-4xl font-bold leading-tight">Neil C. Grogan, PE, MSCE</h3>
+          <p class="mt-2 font-display text-sm tracking-[0.28em] uppercase text-ember">Founder &amp; Principal</p>
+
+          <blockquote class="mt-8 text-mute text-lg leading-relaxed border-l-2 border-ember pl-6">
+            Mr. Grogan has more than two decades of experience in the engineering and construction industry. His attention to detail and ability to draw from a wide range of project experience allows him to execute projects in a timely and accurate manner. By combining an industrial, commercial and residential building background, Mr. Grogan can provide high quality designs for every project while meeting compressed schedules.
+          </blockquote>
+
+          <!-- Education -->
+          <div class="mt-10">
+            <p class="font-display text-xs tracking-[0.3em] uppercase text-mute mb-4">Education</p>
+            <ul class="space-y-2 text-white">
+              <li>Bachelor of Civil Engineering — University of North Carolina Charlotte, 2005</li>
+              <li>Master of Civil Engineering — University of North Carolina Charlotte, 2011</li>
+            </ul>
+          </div>
+
+          <!-- Licensed States -->
+          <div class="mt-10">
+            <p class="font-display text-xs tracking-[0.3em] uppercase text-mute mb-4">Licensed to Practice Engineering In</p>
+            <div class="flex flex-wrap gap-2">
+              <span class="pill">North Carolina</span>
+              <span class="pill">South Carolina</span>
+              <span class="pill">Virginia</span>
+              <span class="pill">Florida</span>
+              <span class="pill">Texas</span>
+              <span class="pill">Maryland</span>
+              <span class="pill">Vermont</span>
+              <span class="pill">Kentucky</span>
+              <span class="pill">Arizona</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================= -->
+  <!-- 7. CONTACT SECTION                             -->
+  <!-- ============================================= -->
+  <section id="contact" class="relative py-24 md:py-32 border-t border-line">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+      <div class="max-w-3xl mb-16 reveal">
+        <p class="eyebrow mb-5">Get in Touch</p>
+        <h2 class="font-display text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">Start a Conversation</h2>
+        <p class="mt-6 text-mute text-lg leading-relaxed">
+          Tell us about your project. We respond to all inquiries within one business day.
+        </p>
+        <div class="hairline mt-8"></div>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-12 lg:gap-16">
+        <!-- Contact info + map -->
+        <div class="lg:col-span-5 reveal">
+          <dl class="space-y-8">
+            <div>
+              <dt class="font-display text-xs tracking-[0.3em] uppercase text-ember mb-2">Office</dt>
+              <dd class="text-white text-lg leading-relaxed">
+                8605 Rolling Fields Rd<br />
+                Charlotte, NC 28227
+              </dd>
+            </div>
+            <div>
+              <dt class="font-display text-xs tracking-[0.3em] uppercase text-ember mb-2">Phone</dt>
+              <dd class="space-y-1">
+                <a href="tel:7044902365" class="block text-white text-lg hover:text-ember transition-colors">
+                  Office &nbsp;·&nbsp; 704.490.2365
+                </a>
+                <a href="tel:9194079918" class="block text-white text-lg hover:text-ember transition-colors">
+                  Cell &nbsp;·&nbsp; 919.407.9918
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt class="font-display text-xs tracking-[0.3em] uppercase text-ember mb-2">Email</dt>
+              <dd>
+                <a href="mailto:contact@groganengineering.com" class="text-white text-lg hover:text-ember transition-colors">
+                  contact@groganengineering.com
+                </a>
+              </dd>
+            </div>
+          </dl>
+
+          <!-- Google Map embed -->
+          <div class="mt-10 border border-line">
+            <iframe
+              title="Grogan Engineering office location"
+              src="https://www.google.com/maps?q=8605+Rolling+Fields+Rd,+Charlotte,+NC+28227&output=embed"
+              class="w-full h-72"
+              style="filter: grayscale(60%) invert(92%) contrast(95%);"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            ></iframe>
+          </div>
+        </div>
+
+        <!-- Contact form -->
+        <div class="lg:col-span-7 reveal">
+          <!--
+            ─────────────────────────────────────────────────────────────
+            CONTACT FORM — currently uses mailto: as a fallback.
+            To wire up a real handler, replace the action and method:
+
+            • Formspree:  action="https://formspree.io/f/YOUR_FORM_ID"  method="POST"
+            • Netlify:    add  data-netlify="true"  attribute and remove method/action
+            • Custom API: action="/api/contact"  method="POST"
+
+            Then remove the inline mailto handler in the JS at the bottom.
+            ─────────────────────────────────────────────────────────────
+          -->
+          <form id="contactForm" action="mailto:contact@groganengineering.com" method="POST" enctype="text/plain" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div class="sm:col-span-1">
+              <label for="name" class="block font-display text-xs tracking-[0.25em] uppercase text-mute mb-2">Name *</label>
+              <input id="name" name="name" type="text" required class="field" placeholder="Your full name" />
+            </div>
+            <div class="sm:col-span-1">
+              <label for="email" class="block font-display text-xs tracking-[0.25em] uppercase text-mute mb-2">Email *</label>
+              <input id="email" name="email" type="email" required class="field" placeholder="you@example.com" />
+            </div>
+            <div class="sm:col-span-1">
+              <label for="phone" class="block font-display text-xs tracking-[0.25em] uppercase text-mute mb-2">Phone</label>
+              <input id="phone" name="phone" type="tel" class="field" placeholder="Optional" />
+            </div>
+            <div class="sm:col-span-1">
+              <label for="projectType" class="block font-display text-xs tracking-[0.25em] uppercase text-mute mb-2">Project Type</label>
+              <select id="projectType" name="projectType" class="field">
+                <option value="Residential">Residential</option>
+                <option value="Commercial">Commercial</option>
+                <option value="Inspection">Inspection</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="message" class="block font-display text-xs tracking-[0.25em] uppercase text-mute mb-2">Message *</label>
+              <textarea id="message" name="message" rows="6" required class="field" placeholder="Briefly describe your project..."></textarea>
+            </div>
+            <div class="sm:col-span-2 flex flex-wrap items-center gap-4 mt-2">
+              <button type="submit" class="btn btn-primary">Send Message</button>
+              <p id="formNote" class="text-mute text-sm">We'll get back to you within one business day.</p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================= -->
+  <!-- 8. FOOTER                                      -->
+  <!-- ============================================= -->
+  <footer class="border-t border-line py-16">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+      <div class="grid md:grid-cols-3 gap-10 mb-12">
+        <!-- Logo + tagline -->
+        <div>
+          <a href="#top" class="flex items-baseline gap-2">
+            <span class="font-display text-2xl font-bold text-white">GROGAN</span>
+            <span class="font-sans text-xs font-light tracking-[0.3em] uppercase text-mute">engineering</span>
+          </a>
+          <p class="mt-5 text-mute text-sm leading-relaxed max-w-xs">
+            Structural engineering design services for residential, commercial, and industrial projects across the Carolinas.
+          </p>
+        </div>
+
+        <!-- Quick links -->
+        <div>
+          <p class="font-display text-xs tracking-[0.3em] uppercase text-ember mb-4">Navigate</p>
+          <ul class="space-y-2">
+            <li><a href="#about" class="text-white hover:text-ember transition-colors">About</a></li>
+            <li><a href="#services" class="text-white hover:text-ember transition-colors">Services</a></li>
+            <li><a href="#projects" class="text-white hover:text-ember transition-colors">Projects</a></li>
+            <li><a href="#contact" class="text-white hover:text-ember transition-colors">Contact</a></li>
+          </ul>
+        </div>
+
+        <!-- Contact -->
+        <div>
+          <p class="font-display text-xs tracking-[0.3em] uppercase text-ember mb-4">Contact</p>
+          <address class="not-italic text-mute leading-relaxed">
+            8605 Rolling Fields Rd<br />
+            Charlotte, NC 28227<br />
+            <a href="tel:7044902365" class="text-white hover:text-ember transition-colors block mt-2">704.490.2365</a>
+            <a href="mailto:contact@groganengineering.com" class="text-white hover:text-ember transition-colors block">contact@groganengineering.com</a>
+          </address>
+        </div>
+      </div>
+
+      <div class="pt-8 border-t border-line flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <p class="text-mute text-sm">© 2026 Grogan Engineering, PLLC. All rights reserved.</p>
+        <p class="text-mute text-xs tracking-[0.18em] uppercase font-display">Licensed Professional Engineer · NC, SC, VA, FL, TX, MD, VT, KY, AZ</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================= -->
+  <!-- LIGHTBOX MODAL                                 -->
+  <!-- ============================================= -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Project image viewer">
+    <button id="lightboxClose" class="lightbox-close" aria-label="Close image viewer">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M3 3 L17 17 M17 3 L3 17" />
+      </svg>
+    </button>
+    <div class="lightbox-inner">
+      <img id="lightboxImage" src="" alt="" />
+      <p id="lightboxCaption" class="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <!-- ============================================= -->
+  <!-- SCRIPTS                                        -->
+  <!-- ============================================= -->
+  <script>
+    // ── Project data ───────────────────────────────────────────────
+    const PROJECTS = [
+      { src: 'https://www.groganengineering.com/images/content_imgs/23.jpg', caption: 'Custom Home Design' },
+      { src: 'https://www.groganengineering.com/images/content_imgs/12.jpg', caption: 'Braced Steel Frame' },
+      { src: 'https://www.groganengineering.com/images/content_imgs/3.jpg',  caption: 'Additions & Renovations' },
+      { src: 'https://www.groganengineering.com/images/content_imgs/16.jpg', caption: 'Commercial Office Renovations' },
+      { src: 'https://www.groganengineering.com/images/content_imgs/6.jpg',  caption: 'Institutional Design Work' },
+      { src: 'https://www.groganengineering.com/images/content_imgs/8.jpg',  caption: 'Pedestrian Bridges' },
+      { src: 'https://www.groganengineering.com/images/content_imgs/9.jpg',  caption: 'Steel Framing' },
+      { src: 'https://www.groganengineering.com/images/content_imgs/10.jpg', caption: 'Adaptive Reuse' },
+      { src: 'https://www.groganengineering.com/images/content_imgs/11.jpg', caption: 'Ground-up Renovations' },
+      { src: 'https://www.groganengineering.com/images/content_imgs/2.jpg',  caption: 'Structural Assessment & Repair' },
+      { src: 'https://www.groganengineering.com/images/content_imgs/13.jpg', caption: 'ICF Foundations and Walls' },
+      { src: 'https://www.groganengineering.com/images/content_imgs/14.jpg', caption: 'Custom Home Designs' },
+      { src: 'https://www.groganengineering.com/images/content_imgs/15.jpg', caption: 'Foundation Design' },
+      { src: 'https://www.groganengineering.com/images/content_imgs/17.jpg', caption: 'Commercial Office Renovations' },
+      { src: 'https://www.groganengineering.com/images/content_imgs/18.jpg', caption: 'Vehicle Impact' },
+      { src: 'https://www.groganengineering.com/images/content_imgs/19.jpg', caption: 'Retaining Wall Failures' },
+      { src: 'https://www.groganengineering.com/images/content_imgs/21.jpg', caption: 'Modern Custom Home Design' },
+      { src: 'https://www.groganengineering.com/images/content_imgs/22.jpg', caption: 'Steel Frame Design' },
+      { src: 'https://www.groganengineering.com/images/content_imgs/24.jpg', caption: 'Carbon Fiber Repairs' },
+      { src: 'https://www.groganengineering.com/images/content_imgs/25.jpg', caption: 'Masonry Wall Repairs' },
+      { src: 'https://www.groganengineering.com/images/content_imgs/26.jpg', caption: 'Custom Home Design' },
+      { src: 'https://www.groganengineering.com/images/content_imgs/27.jpg', caption: 'Retaining Wall Design' },
+      { src: 'https://www.groganengineering.com/images/content_imgs/Fire.jpg', caption: 'Forensic & Fire Investigations' },
+      { src: 'https://www.groganengineering.com/images/content_imgs/pipe.jpg', caption: 'Non-Linear Modeling' },
+      { src: 'https://www.groganengineering.com/images/content_imgs/controlroom.jpg', caption: 'Unique Design Solutions' },
+    ];
+
+    const INITIAL_COUNT = 12;
+    const gallery = document.getElementById('gallery');
+    const loadMoreBtn = document.getElementById('loadMore');
+    let visibleCount = 0;
+
+    function renderProjects(count) {
+      const next = PROJECTS.slice(visibleCount, count);
+      next.forEach((p, i) => {
+        const idx = visibleCount + i;
+        const fig = document.createElement('figure');
+        fig.className = 'gallery-item';
+        fig.setAttribute('data-index', idx);
+        fig.innerHTML = `
+          <img src="${p.src}" alt="${p.caption}" loading="lazy" />
+          <figcaption class="gallery-caption">${p.caption}</figcaption>
+        `;
+        fig.addEventListener('click', () => openLightbox(idx));
+        gallery.appendChild(fig);
+      });
+      visibleCount = count;
+      if (visibleCount >= PROJECTS.length) {
+        loadMoreBtn.style.display = 'none';
+      }
+    }
+
+    renderProjects(Math.min(INITIAL_COUNT, PROJECTS.length));
+
+    loadMoreBtn.addEventListener('click', () => {
+      renderProjects(PROJECTS.length);
+    });
+
+    // ── Lightbox ───────────────────────────────────────────────────
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImage = document.getElementById('lightboxImage');
+    const lightboxCaption = document.getElementById('lightboxCaption');
+    const lightboxClose = document.getElementById('lightboxClose');
+
+    function openLightbox(index) {
+      const p = PROJECTS[index];
+      lightboxImage.src = p.src;
+      lightboxImage.alt = p.caption;
+      lightboxCaption.textContent = p.caption;
+      lightbox.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeLightbox() {
+      lightbox.classList.remove('open');
+      lightboxImage.src = '';
+      document.body.style.overflow = '';
+    }
+    lightboxClose.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && lightbox.classList.contains('open')) closeLightbox();
+    });
+
+    // ── Nav scroll state ───────────────────────────────────────────
+    const nav = document.getElementById('topnav');
+    const onScroll = () => {
+      if (window.scrollY > 80) nav.classList.add('nav-scrolled');
+      else nav.classList.remove('nav-scrolled');
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // ── Mobile menu ────────────────────────────────────────────────
+    const hamburger = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const mobileBackdrop = document.getElementById('mobileBackdrop');
+    const mobileLinks = document.querySelectorAll('.mobile-link');
+
+    function toggleMenu(open) {
+      const isOpen = open ?? !mobileMenu.classList.contains('open');
+      mobileMenu.classList.toggle('open', isOpen);
+      mobileBackdrop.classList.toggle('open', isOpen);
+      hamburger.classList.toggle('open', isOpen);
+      hamburger.setAttribute('aria-expanded', String(isOpen));
+      document.body.style.overflow = isOpen ? 'hidden' : '';
+    }
+    hamburger.addEventListener('click', () => toggleMenu());
+    mobileBackdrop.addEventListener('click', () => toggleMenu(false));
+    mobileLinks.forEach(l => l.addEventListener('click', () => toggleMenu(false)));
+
+    // ── Scroll-triggered fade-in ───────────────────────────────────
+    const reveals = document.querySelectorAll('.reveal');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    reveals.forEach(el => io.observe(el));
+
+    // ── Contact form mailto fallback ───────────────────────────────
+    // The form uses a plain mailto: action so that clicking submit opens
+    // the user's default mail client with the fields pre-filled.
+    // To replace with Formspree/Netlify/etc., update the <form> action
+    // (see the comment block above the form) and delete this listener.
+    const form = document.getElementById('contactForm');
+    const formNote = document.getElementById('formNote');
+    form.addEventListener('submit', (e) => {
+      // Browsers handle mailto natively. Show a friendly note.
+      formNote.textContent = "Opening your email client…";
+      formNote.style.color = '#d97706';
+    });
+  </script>
+</body>
+</html>
